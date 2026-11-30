@@ -9,12 +9,8 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": [
-    "storage"
-  ],
-  "host_permissions": [
-    "https://*.iam.gov.sa/*"
-  ],
+  "permissions": ["storage"],
+  "host_permissions": ["https://*.iam.gov.sa/*"],
   "action": {
     "default_popup": "popup/popup.html",
     "default_title": "Nafath Quick Login",
@@ -27,12 +23,8 @@
   },
   "content_scripts": [
     {
-      "matches": [
-        "https://*.iam.gov.sa/*"
-      ],
-      "js": [
-        "content/content.js"
-      ],
+      "matches": ["https://*.iam.gov.sa/*"],
+      "js": ["content/content.js"],
       "run_at": "document_end"
     }
   ]

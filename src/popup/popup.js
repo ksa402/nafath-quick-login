@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
       saveSuccess: 'تم حفظ رقم الهوية بنجاح وبشكل دائم! ✓',
       saveError: 'يرجى إدخال رقم هوية صحيح مكون من 10 أرقام',
       clearSuccess: 'تم مسح البيانات بنجاح',
-      clearConfirm: 'هل أنت متأكد من رغبتك في مسح رقم الهوية المحفوظ؟'
+      clearConfirm: 'هل أنت متأكد من رغبتك في مسح رقم الهوية المحفوظ؟',
     },
     en: {
       toggleLangBtn: 'عربي',
@@ -88,8 +88,8 @@ document.addEventListener('DOMContentLoaded', () => {
       saveSuccess: 'National ID saved permanently! ✓',
       saveError: 'Please enter a valid 10-digit National ID',
       clearSuccess: 'Data cleared successfully',
-      clearConfirm: 'Are you sure you want to remove the saved ID?'
-    }
+      clearConfirm: 'Are you sure you want to remove the saved ID?',
+    },
   };
 
   // Load existing configuration
@@ -199,13 +199,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const autoEnabled = autoEnabledCheckbox.checked;
 
-    chrome.storage.local.set({
-      nationalId: id,
-      autoLoginEnabled: autoEnabled
-    }, () => {
-      showAlert(t.saveSuccess, 'success');
-      updateStatus(true, autoEnabled);
-    });
+    chrome.storage.local.set(
+      {
+        nationalId: id,
+        autoLoginEnabled: autoEnabled,
+      },
+      () => {
+        showAlert(t.saveSuccess, 'success');
+        updateStatus(true, autoEnabled);
+      },
+    );
   });
 
   // Clear handler

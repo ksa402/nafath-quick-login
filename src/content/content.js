@@ -43,7 +43,7 @@
 
     // Debounced lightweight observer (zero layout reflows, zero CPU lock)
     observer = new MutationObserver((mutations) => {
-      const allSelf = mutations.every(m => m.target && m.target.id === 'nafath-ql-status');
+      const allSelf = mutations.every((m) => m.target && m.target.id === 'nafath-ql-status');
       if (allSelf) return;
 
       if (debounceTimer) clearTimeout(debounceTimer);
@@ -55,7 +55,7 @@
     observer.observe(document.documentElement, {
       childList: true,
       subtree: true,
-      attributes: false
+      attributes: false,
     });
 
     // Automatically stop after 3 minutes
@@ -113,7 +113,7 @@
 
         if (loginBtn && !loginBtn.disabled && !isButtonLoading(loginBtn)) {
           clearInterval(pollInterval);
-          
+
           // Smart 400ms delay: ensures React tokens are ready without freezing
           setTimeout(() => {
             if (!isStep17Submitted) {
@@ -179,9 +179,13 @@
    * DOM Queries for Arabic and English elements
    */
   function findIdInput() {
-    return document.querySelector('input[placeholder*="رقم الهوية"], input[placeholder*="إدخال رقم الهوية"], input[placeholder*="ID number"], input[placeholder*="ID Number"]') ||
-           document.querySelector('input[id="_r_c_"]') ||
-           document.querySelector('input[maxlength="10"]');
+    return (
+      document.querySelector(
+        'input[placeholder*="رقم الهوية"], input[placeholder*="إدخال رقم الهوية"], input[placeholder*="ID number"], input[placeholder*="ID Number"]',
+      ) ||
+      document.querySelector('input[id="_r_c_"]') ||
+      document.querySelector('input[maxlength="10"]')
+    );
   }
 
   function findLoginButton() {
@@ -191,11 +195,13 @@
       if (text === 'تسجيل الدخول' || text === 'Login') {
         return buttons[i];
       }
-      if ((text.includes('تسجيل الدخول') || text.includes('Login')) &&
-          !text.toLowerCase().includes('password') &&
-          !text.toLowerCase().includes('username') &&
-          !text.includes('كلمة المرور') &&
-          !text.includes('اسم المستخدم')) {
+      if (
+        (text.includes('تسجيل الدخول') || text.includes('Login')) &&
+        !text.toLowerCase().includes('password') &&
+        !text.toLowerCase().includes('username') &&
+        !text.includes('كلمة المرور') &&
+        !text.includes('اسم المستخدم')
+      ) {
         return buttons[i];
       }
     }
@@ -209,9 +215,13 @@
     const buttons = document.querySelectorAll('button');
     for (let i = 0; i < buttons.length; i++) {
       const text = (buttons[i].textContent || '').trim();
-      if (text === 'انتقال' || text === 'Redirect' ||
-          ((text.startsWith('انتقال') || text.startsWith('Redirect')) && 
-           !text.includes('إلغاء') && !text.includes('Cancel'))) {
+      if (
+        text === 'انتقال' ||
+        text === 'Redirect' ||
+        ((text.startsWith('انتقال') || text.startsWith('Redirect')) &&
+          !text.includes('إلغاء') &&
+          !text.includes('Cancel'))
+      ) {
         return buttons[i];
       }
     }
@@ -219,9 +229,11 @@
   }
 
   function isButtonLoading(btn) {
-    return btn.hasAttribute('data-loading') || 
-           btn.classList.contains('chakra-button--loading') ||
-           btn.querySelector('.chakra-spinner, [data-part="spinner"]') !== null;
+    return (
+      btn.hasAttribute('data-loading') ||
+      btn.classList.contains('chakra-button--loading') ||
+      btn.querySelector('.chakra-spinner, [data-part="spinner"]') !== null
+    );
   }
 
   /**
