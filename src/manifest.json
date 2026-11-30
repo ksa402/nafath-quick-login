@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Nafath Quick Login | مسجل نفاذ السريع",
-  "version": "1.0.1",
-  "description": "Smart and secure automated login for Saudi Unified National Single Sign-On (Nafath IAM). أتمتة سريعة وآمنة لتسجيل دخول نفاذ الموحد.",
+  "default_locale": "en",
+  "name": "__MSG_appName__",
+  "version": "1.1.0",
+  "description": "__MSG_appDesc__",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -13,7 +14,7 @@
   "host_permissions": ["https://*.iam.gov.sa/*"],
   "action": {
     "default_popup": "popup/popup.html",
-    "default_title": "Nafath Quick Login",
+    "default_title": "__MSG_appName__",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

@@ -15,11 +15,35 @@
   let isStep19Scheduled = false;
   let isStep19Completed = false;
 
+  const WORDS = {
+    ar: {
+      waiting: 'بانتظار التأكيد من تطبيق نفاذ',
+      entering: 'جارٍ إدخال رقم الهوية',
+      checking: 'تم إدخال الرقم، جارٍ التحقق',
+      logging: 'جارٍ تسجيل الدخول',
+      verified: 'تم التحقق، جارٍ الانتقال',
+      done: 'تم الانتقال',
+    },
+    en: {
+      waiting: 'Waiting for your approval in the Nafath app',
+      entering: 'Entering your ID number',
+      checking: 'Number entered, checking',
+      logging: 'Signing in',
+      verified: 'Verified, redirecting',
+      done: 'Redirected',
+    },
+  };
+  // the language picked in the popup, otherwise the browser's
+  let language = (navigator.language || '').startsWith('ar') ? 'ar' : 'en';
+
   let debounceTimer = null;
   let observer = null;
 
   // Retrieve saved National ID from Chrome storage
-  chrome.storage.local.get(['nationalId', 'autoLoginEnabled'], (result) => {
+  chrome.storage.local.get(['nationalId', 'autoLoginEnabled', 'uiLang', 'appLanguage'], (result) => {
+    // appLanguage is where earlier versions kept the language
+    const chosen = result.uiLang || result.appLanguage;
+    if (WORDS[chosen]) language = chosen;
     savedNationalId = result.nationalId ? String(result.nationalId).trim() : null;
     autoLoginEnabled = result.autoLoginEnabled !== false;
 
@@ -43,7 +67,7 @@
 
     // Debounced lightweight observer (zero layout reflows, zero CPU lock)
     observer = new MutationObserver((mutations) => {
-      const allSelf = mutations.every((m) => m.target && m.target.id === 'nafath-ql-status');
+      const allSelf = mutations.every((m) => statusEl?.contains(m.target));
       if (allSelf) return;
 
       if (debounceTimer) clearTimeout(debounceTimer);
@@ -81,7 +105,7 @@
 
     // STEP 18: Waiting for mobile app verification (Quiet wait)
     if (isWaitingForMobile()) {
-      showStatus('📱 بانتظار التأكيد من تطبيق نفاذ | Waiting for Nafath app confirmation...');
+      showStatus('waiting');
       return;
     }
 
@@ -99,11 +123,11 @@
    */
   function handleIdInput(input) {
     isStep17Filling = true;
-    showStatus('جاري إدخال رقم الهوية | Entering ID Number...');
+    showStatus('entering');
 
     setTimeout(() => {
       setReactValue(input, savedNationalId);
-      showStatus('⏳ تم إدخال الهوية، جاري التحقق | ID entered, checking...');
+      showStatus('checking');
 
       // Smart check: poll until button is enabled and ready
       let attempts = 0;
@@ -142,7 +166,7 @@
 
   function submitLogin(btn) {
     isStep17Submitted = true;
-    showStatus('🚀 جاري تسجيل الدخول | Logging in...');
+    showStatus('logging');
     console.log('[Nafath-QuickLogin] Clicking login button.');
     safeClick(btn);
   }
@@ -159,12 +183,12 @@
    */
   function handleRedirect(btn) {
     isStep19Scheduled = true;
-    showStatus('⏳ تم اكتمال التحقق! جاري الانتقال | Verified! Redirecting...');
+    showStatus('verified');
     console.log('[Nafath-QuickLogin] Redirect button detected, clicking in 400ms...');
 
     setTimeout(() => {
       isStep19Completed = true;
-      showStatus('🎯 تم الانتقال بنجاح! | Redirected successfully!');
+      showStatus('done');
       safeClick(btn);
 
       if (observer) {
@@ -275,32 +299,41 @@
   }
 
   let statusEl = null;
-  function showStatus(msg) {
+  function showStatus(key) {
     if (!statusEl) {
       statusEl = document.createElement('div');
       statusEl.id = 'nafath-ql-status';
+      statusEl.setAttribute('role', 'status');
+      const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
       statusEl.style.cssText = `
         position: fixed;
         bottom: 20px;
         left: 50%;
         transform: translateX(-50%);
-        background: rgba(15, 23, 42, 0.94);
-        color: #f8fafc;
-        padding: 8px 18px;
-        border-radius: 30px;
-        font-family: system-ui, -apple-system, sans-serif;
-        font-size: 13px;
-        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        background: ${dark ? '#1c1e25' : '#ffffff'};
+        color: ${dark ? '#eceef3' : '#171a21'};
+        border: 1px solid ${dark ? '#333744' : '#e1e4ea'};
+        font: 600 13px 'Segoe UI', system-ui, Tahoma, sans-serif;
+        white-space: nowrap;
         z-index: 2147483647;
-        direction: rtl;
         pointer-events: none;
-        box-shadow: 0 4px 14px rgba(0,0,0,0.25);
-        border: 1px solid rgba(255,255,255,0.15);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
         transition: opacity 0.3s ease;
       `;
+      const dot = document.createElement('i');
+      dot.style.cssText = 'width: 8px; height: 8px; border-radius: 50%; background: #0b7a6c;';
+      statusEl.append(dot, document.createElement('span'));
       document.documentElement.appendChild(statusEl);
     }
-    statusEl.textContent = msg;
+    const text = WORDS[language][key];
+    // writing the same text again would wake the page observer for nothing
+    if (statusEl.lastChild.textContent !== text) statusEl.lastChild.textContent = text;
+    statusEl.dir = language === 'ar' ? 'rtl' : 'ltr';
     statusEl.style.opacity = '1';
   }
 

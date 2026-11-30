@@ -15,10 +15,10 @@ Fills your ID on the Saudi National Single Sign-On (Nafath) page and continues t
 
 ## Features
 
+- One shared design in Arabic and English, light or dark with your system
 - Fills the saved ID and presses **Login**
 - Waits while you approve the request in the Nafath app
 - Presses **Redirect** once the approval arrives
-- Arabic and English popup
 - One switch to turn automation off
 
 ## Install
@@ -54,9 +54,11 @@ Your ID number is stored locally in the browser, **without encryption**, and is 
 ```text
 src/                 # the extension itself
 ├── manifest.json
+├── _locales/        # store name and description translations
 ├── content/         # scripts and styles that run on the page
 ├── icons/           # extension icons
 ├── popup/           # toolbar popup
+└── shared/          # the design and code every popup shares
 tools/package.py     # builds the store upload
 ```
 

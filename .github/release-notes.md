@@ -1,3 +1,15 @@
+## الجديد
+
+- تصميم موحد جديد، بالعربية والإنجليزية، ويتبع الوضع الفاتح أو الداكن في جهازك.
+- رسالة الحالة في الصفحة بلغة واحدة تختارها.
+- حقل الهوية يقبل الأرقام العربية.
+
+## What's new
+
+- New shared design, in Arabic and English, following your light or dark system theme.
+- The on-page status uses the one language you pick.
+- The ID field accepts Arabic digits.
+
 ## التثبيت
 
 1. نزّل ملف zip من الأسفل وفك ضغطه في مجلد ثابت (لا تحذفه بعد التثبيت).
