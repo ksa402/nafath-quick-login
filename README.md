@@ -25,6 +25,8 @@ Fills your ID on the Saudi National Single Sign-On (Nafath) page and continues t
 
 Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/hnagnpbgdbifpdaamdjpjnjflldndgdh).
 
+Or download the zip from the [latest release](https://github.com/ksa402/nafath-quick-login/releases/latest), extract it, and add the folder with **Load unpacked** in `chrome://extensions` (Developer mode).
+
 To run it from source:
 
 1. Clone this repository.
