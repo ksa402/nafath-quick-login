@@ -1,0 +1,74 @@
+<div align="center">
+
+<img src="src/icons/icon128.png" width="96" alt="">
+
+# Nafath Quick Login
+
+Fills your ID on the Saudi National Single Sign-On (Nafath) page and continues the sign-in steps.
+
+[![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/hnagnpbgdbifpdaamdjpjnjflldndgdh)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/ksa402)
+
+</div>
+
+> **بالعربية:** تعبئة رقم الهوية في صفحة النفاذ الوطني الموحد ومتابعة خطوات الدخول تلقائياً.
+
+## Features
+
+- Fills the saved ID and presses **Login**
+- Waits while you approve the request in the Nafath app
+- Presses **Redirect** once the approval arrives
+- Arabic and English popup
+- One switch to turn automation off
+
+## Install
+
+Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/hnagnpbgdbifpdaamdjpjnjflldndgdh).
+
+To run it from source:
+
+1. Clone this repository.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Choose **Load unpacked** and select the `src` folder.
+
+> The code here may be newer than the version in the store.
+
+## Usage
+
+1. Open the popup, enter your 10-digit ID and save.
+2. Open a Nafath sign-in page and approve the request on your phone.
+
+## Permissions and privacy
+
+| Access | Why |
+| --- | --- |
+| `storage` | Keeps your ID and settings |
+| `*.iam.gov.sa` | Runs only on the Nafath sign-in site |
+
+Your ID number is stored locally in the browser, **without encryption**, and is only entered into the Nafath page. No password is stored and the extension makes no network requests of its own. Do not use it on a shared computer.
+
+## Project structure
+
+```text
+src/                 # the extension itself
+├── manifest.json
+├── content/         # scripts and styles that run on the page
+├── icons/           # extension icons
+├── popup/           # toolbar popup
+tools/package.py     # builds the store upload
+```
+
+## Development
+
+```sh
+npm install
+npm run lint
+npm run format
+npm run package    # creates dist/<name>-<version>.zip
+```
+
+## Support
+
+If this saves you time, you can [buy me a coffee](https://buymeacoffee.com/ksa402).
+
+This is an independent project, not affiliated with or endorsed by Nafath or any government entity.
