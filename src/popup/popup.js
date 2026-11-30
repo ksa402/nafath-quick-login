@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (coffeeBtn) {
     coffeeBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      chrome.tabs.create({ url: 'https://buymeacoffee.com/hxh3mk' });
+      chrome.tabs.create({ url: 'https://buymeacoffee.com/ksa402' });
     });
   }
 
@@ -159,7 +159,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Filter input to allow only digits and max 10
   nationalIdInput.addEventListener('input', (e) => {
-    let val = e.target.value.replace(/\D/g, '');
+    // Arabic keyboards type Arabic-Indic digits; convert them before removing non-digits
+    let val = e.target.value
+      .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+      .replace(/\D/g, '');
     if (val.length > 10) val = val.slice(0, 10);
     e.target.value = val;
 
