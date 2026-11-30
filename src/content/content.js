@@ -1,7 +1,5 @@
 /**
- * Nafath Quick Login - Chrome Extension (Standalone Store Version)
- * Smart & Secure Auto-Login for Saudi Unified National Single Sign-On (IAM)
- * Supports both Arabic and English with smart adaptive speed.
+ * Nafath Quick Login: content script.
  */
 
 (function () {

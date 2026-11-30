@@ -1,3 +1,7 @@
+/**
+ * Nafath Quick Login: toolbar popup logic.
+ */
+
 document.addEventListener('DOMContentLoaded', () => {
   const htmlRoot = document.getElementById('htmlRoot');
   const nationalIdInput = document.getElementById('nationalId');
