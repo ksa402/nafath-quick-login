@@ -32,9 +32,33 @@
       verified: 'Verified, redirecting',
       done: 'Redirected',
     },
+    hi: {
+      waiting: 'नफ़ाज़ ऐप में आपकी मंज़ूरी का इंतज़ार है',
+      entering: 'ID नंबर डाला जा रहा है',
+      checking: 'नंबर डाल दिया, जाँच हो रही है',
+      logging: 'लॉगिन हो रहा है',
+      verified: 'जाँच पूरी, रीडायरेक्ट हो रहा है',
+      done: 'रीडायरेक्ट हो गया',
+    },
+    bn: {
+      waiting: 'নাফাজ অ্যাপে আপনার অনুমোদনের অপেক্ষা চলছে',
+      entering: 'আইডি নম্বর বসানো হচ্ছে',
+      checking: 'নম্বর বসানো হয়েছে, যাচাই চলছে',
+      logging: 'লগইন হচ্ছে',
+      verified: 'যাচাই হয়েছে, রিডাইরেক্ট হচ্ছে',
+      done: 'রিডাইরেক্ট হয়েছে',
+    },
+    ur: {
+      waiting: 'نفاذ ایپ میں آپ کی منظوری کا انتظار ہے',
+      entering: 'آئی ڈی نمبر لکھا جا رہا ہے',
+      checking: 'نمبر لکھ دیا، جانچ ہو رہی ہے',
+      logging: 'لاگ اِن ہو رہا ہے',
+      verified: 'تصدیق ہو گئی، ری ڈائریکٹ ہو رہا ہے',
+      done: 'ری ڈائریکٹ ہو گیا',
+    },
   };
   // the language picked in the popup, otherwise the browser's
-  let language = (navigator.language || '').startsWith('ar') ? 'ar' : 'en';
+  let language = Object.keys(WORDS).find((l) => (navigator.language || '').startsWith(l)) || 'en';
 
   let debounceTimer = null;
   let observer = null;
@@ -333,7 +357,7 @@
     const text = WORDS[language][key];
     // writing the same text again would wake the page observer for nothing
     if (statusEl.lastChild.textContent !== text) statusEl.lastChild.textContent = text;
-    statusEl.dir = language === 'ar' ? 'rtl' : 'ltr';
+    statusEl.dir = ['ar', 'ur'].includes(language) ? 'rtl' : 'ltr';
     statusEl.style.opacity = '1';
   }
 
