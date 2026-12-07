@@ -56,6 +56,110 @@
       verified: 'تصدیق ہو گئی، ری ڈائریکٹ ہو رہا ہے',
       done: 'ری ڈائریکٹ ہو گیا',
     },
+    es: {
+      waiting: 'Esperando tu aprobación en la app Nafath',
+      entering: 'Escribiendo tu número de identidad',
+      checking: 'Número escrito, comprobando',
+      logging: 'Iniciando sesión',
+      verified: 'Verificado, redirigiendo',
+      done: 'Redirigido',
+    },
+    pt: {
+      waiting: 'Aguardando sua aprovação no app Nafath',
+      entering: 'Digitando seu número de identidade',
+      checking: 'Número digitado, verificando',
+      logging: 'Entrando',
+      verified: 'Verificado, redirecionando',
+      done: 'Redirecionado',
+    },
+    fr: {
+      waiting: 'En attente de votre validation dans l\'app Nafath',
+      entering: 'Saisie de votre numéro d\'identité',
+      checking: 'Numéro saisi, vérification',
+      logging: 'Connexion',
+      verified: 'Vérifié, redirection',
+      done: 'Redirigé',
+    },
+    de: {
+      waiting: 'Warte auf deine Bestätigung in der Nafath-App',
+      entering: 'Ausweisnummer wird eingetragen',
+      checking: 'Nummer eingetragen, wird geprüft',
+      logging: 'Anmeldung läuft',
+      verified: 'Bestätigt, Weiterleitung',
+      done: 'Weitergeleitet',
+    },
+    it: {
+      waiting: 'In attesa della tua approvazione nell\'app Nafath',
+      entering: 'Inserimento del numero di identità',
+      checking: 'Numero inserito, verifica in corso',
+      logging: 'Accesso in corso',
+      verified: 'Verificato, reindirizzamento',
+      done: 'Reindirizzato',
+    },
+    tr: {
+      waiting: 'Nafath uygulamasında onayınız bekleniyor',
+      entering: 'Kimlik numaranız giriliyor',
+      checking: 'Numara girildi, kontrol ediliyor',
+      logging: 'Giriş yapılıyor',
+      verified: 'Doğrulandı, yönlendiriliyor',
+      done: 'Yönlendirildi',
+    },
+    id: {
+      waiting: 'Menunggu persetujuan Anda di aplikasi Nafath',
+      entering: 'Memasukkan nomor identitas Anda',
+      checking: 'Nomor dimasukkan, memeriksa',
+      logging: 'Sedang masuk',
+      verified: 'Terverifikasi, mengalihkan',
+      done: 'Dialihkan',
+    },
+    fil: {
+      waiting: 'Hinihintay ang pag-apruba mo sa Nafath app',
+      entering: 'Inilalagay ang iyong ID number',
+      checking: 'Nailagay ang numero, sinusuri',
+      logging: 'Nagsa-sign in',
+      verified: 'Na-verify, nire-redirect',
+      done: 'Na-redirect',
+    },
+    ru: {
+      waiting: 'Ожидание подтверждения в приложении Nafath',
+      entering: 'Ввод номера удостоверения',
+      checking: 'Номер введён, проверка',
+      logging: 'Вход',
+      verified: 'Подтверждено, переход',
+      done: 'Переход выполнен',
+    },
+    zh: {
+      waiting: '正在等待你在 Nafath 应用中确认',
+      entering: '正在填写证件号码',
+      checking: '号码已填写，正在验证',
+      logging: '正在登录',
+      verified: '已验证，正在跳转',
+      done: '已跳转',
+    },
+    ja: {
+      waiting: 'Nafath アプリでの承認を待っています',
+      entering: 'ID 番号を入力しています',
+      checking: '番号を入力しました。確認中',
+      logging: 'サインイン中',
+      verified: '確認済み。移動しています',
+      done: '移動しました',
+    },
+    ko: {
+      waiting: 'Nafath 앱에서 승인을 기다리는 중',
+      entering: '신분증 번호 입력 중',
+      checking: '번호 입력 완료, 확인 중',
+      logging: '로그인 중',
+      verified: '인증됨, 이동 중',
+      done: '이동 완료',
+    },
+    fa: {
+      waiting: 'در انتظار تأیید شما در برنامه نفاذ',
+      entering: 'در حال وارد کردن شماره شناسایی',
+      checking: 'شماره وارد شد، در حال بررسی',
+      logging: 'در حال ورود',
+      verified: 'تأیید شد، در حال انتقال',
+      done: 'منتقل شد',
+    },
   };
   // the language picked in the popup, otherwise the browser's
   let language = Object.keys(WORDS).find((l) => (navigator.language || '').startsWith(l)) || 'en';
@@ -357,7 +461,7 @@
     const text = WORDS[language][key];
     // writing the same text again would wake the page observer for nothing
     if (statusEl.lastChild.textContent !== text) statusEl.lastChild.textContent = text;
-    statusEl.dir = ['ar', 'ur'].includes(language) ? 'rtl' : 'ltr';
+    statusEl.dir = ['ar', 'ur', 'fa'].includes(language) ? 'rtl' : 'ltr';
     statusEl.style.opacity = '1';
   }
 
