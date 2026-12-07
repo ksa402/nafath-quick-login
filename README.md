@@ -6,7 +6,12 @@
 
 Fills your ID on the Saudi National Single Sign-On (Nafath) page and continues the sign-in steps.
 
-<a href="https://chromewebstore.google.com/detail/hnagnpbgdbifpdaamdjpjnjflldndgdh"><img src="store/chrome-web-store-badge.png" width="248" alt="Available in the Chrome Web Store"></a>
+<a href="https://chromewebstore.google.com/detail/hnagnpbgdbifpdaamdjpjnjflldndgdh">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="store/chrome-web-store-dark.png">
+    <img src="store/chrome-web-store-light.png" width="280" alt="Available in the Chrome Web Store">
+  </picture>
+</a>
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/ksa402)
 
