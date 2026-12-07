@@ -13,6 +13,8 @@ Fills your ID on the Saudi National Single Sign-On (Nafath) page and continues t
 
 > **بالعربية:** تعبئة رقم الهوية في صفحة النفاذ الوطني الموحد ومتابعة خطوات الدخول تلقائياً.
 
+![Screenshot](store/screenshot1_1280x800.png)
+
 ## Features
 
 - One shared design in Arabic and English, light or dark with your system
@@ -20,6 +22,8 @@ Fills your ID on the Saudi National Single Sign-On (Nafath) page and continues t
 - Waits while you approve the request in the Nafath app
 - Presses **Redirect** once the approval arrives
 - One switch to turn automation off
+
+![Screenshot](store/screenshot2_1280x800.png)
 
 ## Install
 
@@ -39,6 +43,8 @@ To run it from source:
 
 1. Open the popup, enter your 10-digit ID and save.
 2. Open a Nafath sign-in page and approve the request on your phone.
+
+![Screenshot](store/screenshot3_1280x800.png)
 
 ## Permissions and privacy
 
