@@ -7,16 +7,14 @@
   if (globalThis.nafathPicking) return;
   globalThis.nafathPicking = true;
 
-  const { control, describe, press, pageOf, words } = globalThis.NafathSites;
+  const { control, describe, press, pageOf, drawDark, words } = globalThis.NafathSites;
   const { t, code, dir } = await words();
 
   const host = document.createElement('div');
-  host.style.cssText =
-    'all: initial; color-scheme: light dark; position: fixed; inset: 0; z-index: 2147483647;';
+  host.style.cssText = 'all: initial; position: fixed; inset: 0; z-index: 2147483647;';
   const root = host.attachShadow({ mode: 'closed' });
   root.innerHTML = `
     <style>
-      :host { color-scheme: light dark; }
       [hidden] { display: none !important; }
       .cover { position: fixed; inset: 0; cursor: crosshair; }
       .box {
@@ -59,6 +57,7 @@
   const [cover, box, bar, text, option] = ['.cover', '.box', '.bar', 'p', 'label'].map($);
   const [yes, again, close] = ['#yes', '#again', '#close'].map($);
   bar.dir = dir;
+  bar.style.colorScheme = drawDark() ? 'dark' : 'light';
   bar.lang = code;
   bar.setAttribute('aria-label', t.siteAdd);
   $('label span').textContent = t.siteEveryPage;

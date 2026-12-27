@@ -432,7 +432,9 @@
       statusEl = document.createElement('div');
       statusEl.id = 'nafath-ql-status';
       statusEl.setAttribute('role', 'status');
-      const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+      // a dark-mode extension that inverts the page turns light colours dark
+      const inverted = /invert|dark-?reader/i.test(getComputedStyle(document.documentElement).filter);
+      const dark = !inverted && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
       statusEl.style.cssText = `
         position: fixed;
         bottom: 20px;

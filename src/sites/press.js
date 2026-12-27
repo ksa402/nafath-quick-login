@@ -7,7 +7,7 @@
   if (globalThis.nafathPressing) return;
   globalThis.nafathPressing = true;
 
-  const { find, ready, isLink, press, matches, words } = globalThis.NafathSites;
+  const { find, ready, isLink, press, matches, drawDark, words } = globalThis.NafathSites;
   const CHECK_EVERY = 100;
   const CHECK_SLOWLY = 400; // once the page has had time to appear
   const STEADY_FOR = 100;
@@ -62,18 +62,23 @@
     const { t, dir } = await words();
     note?.remove();
     const el = (note = document.createElement('div'));
-    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
-    el.setAttribute('role', 'status');
-    el.dir = dir;
-    el.textContent = t[key];
-    el.style.cssText = `
-      all: initial; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    const dark = drawDark();
+    el.style.cssText =
+      'all: initial !important; position: fixed !important; bottom: 20px !important; left: 50% !important; ' +
+      'transform: translateX(-50%) !important; z-index: 2147483647 !important; pointer-events: none !important;';
+    const message = document.createElement('div');
+    message.setAttribute('role', 'status');
+    message.dir = dir;
+    message.textContent = t[key];
+    message.style.cssText = `
       box-sizing: border-box; width: max-content; max-width: calc(100vw - 32px); padding: 10px 16px;
-      border-radius: 10px; direction: ${dir};
+      border-radius: 10px;
       background: ${dark ? '#1c1e25' : '#ffffff'}; color: ${dark ? '#eceef3' : '#171a21'};
       border: 1px solid ${dark ? '#333744' : '#e1e4ea'};
       font: 600 13px/1.55 'Segoe UI', system-ui, Tahoma, sans-serif;
-      z-index: 2147483647; pointer-events: none; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);`;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);`;
+    // out of reach of the page's styles and of extensions that recolour the page
+    el.attachShadow({ mode: 'closed' }).append(message);
     document.documentElement.append(el);
     setTimeout(() => el.remove(), 5000);
   }

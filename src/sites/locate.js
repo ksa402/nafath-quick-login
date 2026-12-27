@@ -181,6 +181,24 @@
     return rule.origin === url.origin && (rule.everyPage || rule.page === pageOf(url));
   }
 
+  /**
+   * Whether to draw in dark colours: the user's system is dark, or the page itself is.
+   * Some dark-mode extensions invert the whole page, which turns light colours dark and dark ones light.
+   */
+  function drawDark() {
+    const styles = [document.documentElement, document.body]
+      .filter(Boolean)
+      .map((el) => getComputedStyle(el));
+    if (styles.some(({ filter }) => /invert|dark-?reader/i.test(filter))) return false;
+    if (matchMedia('(prefers-color-scheme: dark)').matches) return true;
+    return styles.some(({ backgroundColor }) => {
+      const [r, g, b, alpha = 1] = (backgroundColor.match(/^rgba?\((.*)\)$/)?.[1] || '')
+        .split(/[\s,/]+/)
+        .map(Number);
+      return alpha > 0.5 && 0.299 * r + 0.587 * g + 0.114 * b < 90;
+    });
+  }
+
   async function words() {
     const all = globalThis.SITE_WORDS;
     const { uiLang, appLanguage } = await chrome.storage.local.get(['uiLang', 'appLanguage']);
@@ -189,5 +207,16 @@
     return { t: all[code], code, dir: ['ar', 'ur', 'fa'].includes(code) ? 'rtl' : 'ltr' };
   }
 
-  globalThis.NafathSites = { control, describe, find, ready, isLink, press, pageOf, matches, words };
+  globalThis.NafathSites = {
+    control,
+    describe,
+    find,
+    ready,
+    isLink,
+    press,
+    pageOf,
+    matches,
+    drawDark,
+    words,
+  };
 })();
