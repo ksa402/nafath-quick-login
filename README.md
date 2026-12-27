@@ -27,7 +27,8 @@ Fills your ID on the Saudi National Single Sign-On (Nafath) page and continues t
 - Fills the saved ID and presses **Login**
 - Waits while you approve the request in the Nafath app
 - Presses **Redirect** once the approval arrives
-- One switch to turn automation off
+- Set the Nafath button of any site once, and it is pressed whenever you open that page
+- Turn automatic sign-in off everywhere, or only on the site you have open
 
 ![Screenshot](store/screenshot2_1280x800.png)
 
@@ -50,6 +51,13 @@ To run it from source:
 1. Open the popup, enter your 10-digit ID and save.
 2. Open a Nafath sign-in page and approve the request on your phone.
 
+To go straight to Nafath from a site you use:
+
+1. Open the site's sign-in page, open the popup and choose **Set the Nafath button on this site**.
+2. Allow access to that site, click its Nafath button and save.
+
+The button is recognised by its text, link, image and place in the page. If nothing on the page clearly matches, nothing is pressed. If the site sends you straight back, it waits a minute before pressing again, so a cancelled sign-in does not loop. Reloading the page presses it again.
+
 ![Screenshot](store/screenshot3_1280x800.png)
 
 ## Permissions and privacy
@@ -57,7 +65,9 @@ To run it from source:
 | Access | Why |
 | --- | --- |
 | `storage` | Keeps your ID and settings |
-| `*.iam.gov.sa` | Runs only on the Nafath sign-in site |
+| `*.iam.gov.sa` | Fills the Nafath sign-in page |
+| `activeTab`, `scripting` | Let you point to the Nafath button on the page you are on |
+| Sites you add | Asked for one site at a time, and given back when you remove the site |
 
 Your ID number is stored locally in the browser, **without encryption**, and is only entered into the Nafath page. No password is stored and the extension makes no network requests of its own. Do not use it on a shared computer.
 
@@ -67,9 +77,11 @@ Your ID number is stored locally in the browser, **without encryption**, and is 
 src/                 # the extension itself
 ├── manifest.json
 ├── _locales/        # store name and description translations
+├── background/      # runs the button script on the sites the user added
 ├── content/         # scripts and styles that run on the page
 ├── icons/           # extension icons
 ├── popup/           # toolbar popup
+├── sites/           # picking, finding and pressing a site's Nafath button
 └── shared/          # the design and code every popup shares
 tools/package.py     # builds the store upload
 ```

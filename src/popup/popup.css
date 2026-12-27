@@ -1,0 +1,62 @@
+/* on or off: everywhere, and on the site that is open */
+.power {
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  border-block: 1px solid color-mix(in srgb, var(--accent) 22%, var(--surface));
+}
+.power strong {
+  font-size: 17px;
+}
+#auto-enabled {
+  width: 60px;
+  height: 34px;
+  border-radius: 17px;
+}
+#auto-enabled::after {
+  top: 4px;
+  inset-inline-start: 4px;
+  width: 26px;
+  height: 26px;
+}
+#auto-enabled:checked::after {
+  inset-inline-start: 30px;
+}
+#site-enabled:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* the list of sites that have a saved button */
+.sites {
+  list-style: none;
+}
+.sites li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 6px;
+}
+.sites div {
+  flex: 1;
+  min-width: 0;
+}
+.sites strong,
+.sites small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sites strong {
+  font-weight: 600;
+}
+[dir='rtl'] .sites strong {
+  text-align: right;
+}
+.sites small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.sites:empty + .actions {
+  margin-top: 0;
+}
