@@ -1,0 +1,34 @@
+/* the list of sites that have a saved button */
+.sites {
+  list-style: none;
+}
+.sites li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 6px;
+}
+.sites div {
+  flex: 1;
+  min-width: 0;
+}
+.sites strong,
+.sites small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sites strong {
+  font-weight: 600;
+}
+[dir='rtl'] .sites strong {
+  text-align: right;
+}
+.sites small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.sites:not(:empty) + .hint {
+  margin-top: 6px;
+}

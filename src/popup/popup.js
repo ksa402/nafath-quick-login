@@ -456,6 +456,8 @@ const WORDS = {
 };
 
 /** Arabic keyboards type Arabic-Indic digits; convert them before removing everything else. */
+for (const [code, words] of Object.entries(globalThis.SITE_WORDS)) Object.assign(WORDS[code], words);
+
 function digitsOnly(text) {
   return text
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
@@ -472,6 +474,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const auto = $('auto-enabled');
   let savedId = '';
   let message = null; // { key, kind, count }
+  let sites = [];
+  let allowed = new Set(); // site patterns the browser lets the extension run on
+  let tab = null; // { tabId, pattern } of the page behind the popup, when it can have a button
 
   function render() {
     const key = !savedId ? 'stateEmpty' : auto.checked ? 'stateReady' : 'stateOff';
@@ -480,7 +485,92 @@ document.addEventListener('DOMContentLoaded', () => {
     $('visibility').textContent = UI.t(input.type === 'password' ? 'show' : 'hide');
     $('message').textContent = message ? UI.t(message.key, message.count) : '';
     $('message').dataset.kind = message?.kind || '';
+    renderSites();
   }
+
+  function patternOf(address) {
+    const url = new URL(address);
+    return `${url.protocol}//${url.hostname}/*`;
+  }
+
+  function button(key, onClick) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'link';
+    el.textContent = UI.t(key);
+    el.addEventListener('click', onClick);
+    return el;
+  }
+
+  function renderSites() {
+    const rows = sites.map((site) => {
+      const row = document.createElement('li');
+      const about = document.createElement('div');
+      const name = document.createElement('strong');
+      const detail = document.createElement('small');
+      const place = document.createElement('bdi');
+      name.textContent = new URL(site.origin).host;
+      name.dir = 'ltr';
+      place.textContent = site.everyPage ? UI.t('siteEveryPage') : site.page;
+      detail.append(place);
+      if (site.label) {
+        const label = document.createElement('bdi');
+        label.textContent = site.label;
+        detail.prepend(label, ' · ');
+      }
+      detail.title = detail.textContent;
+      about.append(name, detail);
+      row.append(about);
+      const pattern = patternOf(site.origin);
+      if (!allowed.has(pattern)) {
+        row.append(button('siteAllow', () => chrome.permissions.request({ origins: [pattern] }, loadSites)));
+      }
+      const remove = button('siteRemove', () => {
+        chrome.storage.local.get('sites', (stored) => {
+          chrome.storage.local.set({ sites: (stored.sites || []).filter((s) => s.id !== site.id) });
+        });
+      });
+      remove.setAttribute('aria-label', `${UI.t('siteRemove')} ${name.textContent}`);
+      row.append(remove);
+      return row;
+    });
+    $('sites').replaceChildren(...rows);
+    $('site-add').disabled = !tab;
+    $('site-hint').textContent = UI.t(tab ? 'siteHint' : 'siteBadPage');
+  }
+
+  async function loadSites() {
+    const stored = await chrome.storage.local.get('sites');
+    const found = new Set();
+    for (const { origin } of stored.sites || []) {
+      if (await chrome.permissions.contains({ origins: [patternOf(origin)] })) found.add(patternOf(origin));
+    }
+    sites = stored.sites || [];
+    allowed = found;
+    renderSites();
+  }
+
+  async function loadTab() {
+    const [current] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const url = current?.url ? new URL(current.url) : null;
+    const usable = url && /^https?:$/.test(url.protocol) && !/(^|\.)iam\.gov\.sa$/.test(url.hostname);
+    tab = usable ? { tabId: current.id, pattern: patternOf(url.href) } : null;
+    renderSites();
+  }
+
+  $('site-add').addEventListener('click', () => {
+    // no waiting before the request: it has to come straight from the click
+    chrome.storage.session.set({ picking: tab });
+    chrome.permissions.request({ origins: [tab.pattern] }, async (granted) => {
+      if (granted) await chrome.runtime.sendMessage({ type: 'start-picker' }).catch(() => {});
+      else await chrome.storage.session.remove('picking');
+      if (granted) window.close();
+    });
+  });
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.sites) loadSites();
+  });
 
   function say(key, kind, count) {
     message = key ? { key, kind, count } : null;
@@ -530,5 +620,7 @@ document.addEventListener('DOMContentLoaded', () => {
     auto.checked = stored.autoLoginEnabled !== false;
     // appLanguage is where earlier versions kept the language
     UI.start(WORDS, render, stored.appLanguage);
+    loadSites();
+    loadTab();
   });
 });
