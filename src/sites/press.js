@@ -7,12 +7,16 @@
   if (globalThis.nafathPressing) return;
   globalThis.nafathPressing = true;
 
-  const { find, ready, press, matches, words } = globalThis.NafathSites;
-  const CHECK_EVERY = 300;
-  const STEADY_FOR = 600; // the page's own code needs a moment before its buttons work
+  const { find, ready, isLink, press, matches, words } = globalThis.NafathSites;
+  const CHECK_EVERY = 100;
+  const CHECK_SLOWLY = 400; // once the page has had time to appear
+  const STEADY_FOR = 100;
+  const SECOND_TRY = 600; // after loading, for a page whose code was not listening yet
+  const TIME_TO_ANSWER = 4000; // before a press counts as unheard
   const GIVE_UP_AFTER = 60000;
   const LOAD_LIMIT = 8000; // some pages never finish loading
-  const PAUSE = 60000; // coming straight back means the sign-in was cancelled or failed
+  const PAUSE = 60000; // being sent straight back means the sign-in was cancelled or failed
+  const MOST_PRESSES = 3; // within that time, even when reloading
 
   let rules = [];
   let enabled = false;
@@ -20,6 +24,8 @@
   let since = 0;
   let done = new Set();
   let candidate = null; // { el, since }
+  let unanswered = null; // { rule, at, stop } for a press made while the page was still loading
+  let loadedAt = 0;
 
   function load() {
     chrome.storage.local.get(['sites', 'autoLoginEnabled'], (stored) => {
@@ -29,16 +35,23 @@
   }
 
   const memory = (rule) => `nafath-ql-${rule.id}`;
-  function pressedRecently(rule) {
+  function recentPresses(rule) {
     try {
-      return Date.now() - Number(sessionStorage.getItem(memory(rule)) || 0) < PAUSE;
+      const times = JSON.parse(sessionStorage.getItem(memory(rule))) || [];
+      return times.filter((time) => Date.now() - time < PAUSE);
     } catch {
-      return false;
+      return [];
     }
+  }
+  /** Reloading is the user asking again; being sent back is not. */
+  const reloaded = () => performance.getEntriesByType('navigation')[0]?.type === 'reload';
+  function shouldPause(rule) {
+    const { length } = recentPresses(rule);
+    return length >= MOST_PRESSES || (length > 0 && !reloaded());
   }
   function remember(rule) {
     try {
-      sessionStorage.setItem(memory(rule), String(Date.now()));
+      sessionStorage.setItem(memory(rule), JSON.stringify([...recentPresses(rule), Date.now()]));
     } catch {
       // the page does not allow storage
     }
@@ -65,6 +78,48 @@
     setTimeout(() => el.remove(), 5000);
   }
 
+  /** Calls back if the page reacts to a press: it leaves, changes the button or shows something new. */
+  function watchReaction(el, reacted) {
+    const ignored = 'script, style, link, meta, iframe, noscript';
+    const observer = new MutationObserver((changes) => {
+      const answer = changes.some((change) =>
+        change.type === 'attributes'
+          ? change.target === el
+          : [...change.addedNodes].some((n) => n !== note && !(n.nodeType === 1 && n.matches(ignored))),
+      );
+      if (answer) reacted();
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    observer.observe(el, { attributes: true });
+    addEventListener('beforeunload', reacted);
+    return () => {
+      observer.disconnect();
+      removeEventListener('beforeunload', reacted);
+    };
+  }
+
+  function forget() {
+    unanswered?.stop();
+    unanswered = null;
+  }
+
+  function secondTry() {
+    if (!loadedAt || Date.now() - loadedAt < SECOND_TRY) return;
+    const { rule, at } = unanswered;
+    if (performance.now() - at < TIME_TO_ANSWER) return;
+    forget();
+    // the button may be asking the server where to go, with nothing to see yet
+    const asked = performance
+      .getEntriesByType('resource')
+      .some(
+        (r) =>
+          /fetch|xmlhttprequest|beacon/.test(r.initiatorType) && r.startTime >= at && r.startTime < at + 100,
+      );
+    if (asked) return;
+    const el = find(rule.button);
+    if (el && ready(el)) press(el);
+  }
+
   function check() {
     // a tab opened in the background waits until the user looks at it
     if (!enabled || globalThis.nafathPicking || document.visibilityState !== 'visible') return;
@@ -74,10 +129,17 @@
       since = Date.now();
       done = new Set();
       candidate = null;
+      forget();
     }
     const waited = Date.now() - since;
     if (waited > GIVE_UP_AFTER) return;
-    if (document.readyState !== 'complete' && waited < LOAD_LIMIT) return;
+    if (!loadedAt && (document.readyState === 'complete' || waited > LOAD_LIMIT)) loadedAt = Date.now();
+    if (unanswered) {
+      secondTry();
+      return;
+    }
+    // by then the page's own scripts have run, while its images and trackers may still be loading
+    const scriptsRan = performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd > 0;
 
     // in the order they were added, for sites that need more than one press
     for (const rule of rules) {
@@ -85,21 +147,26 @@
       const el = find(rule.button);
       if (!el || !ready(el)) continue;
 
-      if (pressedRecently(rule)) {
+      if (!isLink(el) && !scriptsRan && !loadedAt) continue;
+
+      if (shouldPause(rule)) {
         done.add(rule.id);
         show('sitePaused');
         return;
       }
-      if (candidate?.el !== el) {
+      if (!isLink(el) && candidate?.el !== el) {
         candidate = { el, since: Date.now() };
         return;
       }
-      if (Date.now() - candidate.since < STEADY_FOR) return;
+      if (candidate?.el === el && Date.now() - candidate.since < STEADY_FOR) return;
 
       done.add(rule.id);
       candidate = null;
       remember(rule);
       show('sitePressing');
+      if (!loadedAt || Date.now() - loadedAt < SECOND_TRY) {
+        unanswered = { rule, at: performance.now(), stop: watchReaction(el, forget) };
+      }
       press(el);
       return;
     }
@@ -111,6 +178,7 @@
   (function next() {
     const started = performance.now();
     check();
-    setTimeout(next, Math.max(CHECK_EVERY, (performance.now() - started) * 10));
+    const pause = Date.now() - since < 10000 ? CHECK_EVERY : CHECK_SLOWLY;
+    setTimeout(next, Math.max(pause, (performance.now() - started) * 10));
   })();
 })();

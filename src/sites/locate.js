@@ -155,6 +155,9 @@
     );
   }
 
+  /** A plain link works as soon as it is on the page, before the page's own code has run. */
+  const isLink = (el) => el.localName === 'a' && Boolean(linkOf(el));
+
   function press(el) {
     // a new tab opened by a script is stopped as a pop-up, so the link opens in this one
     const link = el.closest('a[target]');
@@ -186,5 +189,5 @@
     return { t: all[code], code, dir: ['ar', 'ur', 'fa'].includes(code) ? 'rtl' : 'ltr' };
   }
 
-  globalThis.NafathSites = { control, describe, find, ready, press, pageOf, matches, words };
+  globalThis.NafathSites = { control, describe, find, ready, isLink, press, pageOf, matches, words };
 })();

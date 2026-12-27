@@ -11,7 +11,8 @@
   const { t, code, dir } = await words();
 
   const host = document.createElement('div');
-  host.style.cssText = 'all: initial; position: fixed; inset: 0; z-index: 2147483647;';
+  host.style.cssText =
+    'all: initial; color-scheme: light dark; position: fixed; inset: 0; z-index: 2147483647;';
   const root = host.attachShadow({ mode: 'closed' });
   root.innerHTML = `
     <style>

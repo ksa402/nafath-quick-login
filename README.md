@@ -56,7 +56,7 @@ To go straight to Nafath from a site you use:
 1. Open the site's sign-in page, open the popup and choose **Set the Nafath button on this site**.
 2. Allow access to that site, click its Nafath button and save.
 
-The button is recognised by its text, link, image and place in the page. If nothing on the page clearly matches, nothing is pressed. After a press it waits a minute before pressing again in the same tab, so a cancelled sign-in does not loop.
+The button is recognised by its text, link, image and place in the page. If nothing on the page clearly matches, nothing is pressed. If the site sends you straight back, it waits a minute before pressing again, so a cancelled sign-in does not loop. Reloading the page presses it again.
 
 ![Screenshot](store/screenshot3_1280x800.png)
 
