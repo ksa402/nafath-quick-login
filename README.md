@@ -28,7 +28,7 @@ Fills your ID on the Saudi National Single Sign-On (Nafath) page and continues t
 - Waits while you approve the request in the Nafath app
 - Presses **Redirect** once the approval arrives
 - Set the Nafath button of any site once, and it is pressed whenever you open that page
-- One switch to turn automation off
+- Turn automatic sign-in off everywhere, or only on the site you have open
 
 ![Screenshot](store/screenshot2_1280x800.png)
 

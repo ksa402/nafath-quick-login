@@ -111,7 +111,7 @@
 
   async function save() {
     const button = describe(target);
-    const { sites = [] } = await chrome.storage.local.get('sites');
+    const { sites = [], sitesOff = [] } = await chrome.storage.local.get(['sites', 'sitesOff']);
     const rule = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
       origin: location.origin,
@@ -124,7 +124,10 @@
       r.origin === rule.origin &&
       (r.everyPage || rule.everyPage || r.page === rule.page) &&
       r.button.path.join() === button.path.join();
-    await chrome.storage.local.set({ sites: [...sites.filter((r) => !same(r)), rule] });
+    await chrome.storage.local.set({
+      sites: [...sites.filter((r) => !same(r)), rule],
+      sitesOff: sitesOff.filter((origin) => origin !== rule.origin),
+    });
     go('saved');
   }
 

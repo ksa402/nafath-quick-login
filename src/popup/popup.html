@@ -11,12 +11,20 @@
       <img src="../icons/icon128.png" alt="" />
       <div>
         <h1 data-t="title"></h1>
-        <p data-t="purpose"></p>
       </div>
       <select class="lang" data-ui="lang" aria-label="Language"></select>
     </header>
 
-    <div class="state" id="state" data-state="idle" role="status"><p id="state-text"></p></div>
+    <div class="power">
+      <label class="row">
+        <strong data-t="auto"></strong>
+        <input class="switch" type="checkbox" id="auto-enabled" />
+      </label>
+      <label class="row" id="site-row" hidden>
+        <span data-t="siteOn"></span>
+        <input class="switch" type="checkbox" id="site-enabled" />
+      </label>
+    </div>
 
     <main>
       <section>
@@ -40,30 +48,12 @@
         </div>
       </section>
 
-      <section>
-        <label class="row">
-          <span><strong data-t="auto"></strong><small data-t="autoHint"></small></span>
-          <input class="switch" type="checkbox" id="auto-enabled" />
-        </label>
-      </section>
-
-      <section>
+      <section id="sites-section" hidden>
         <h2 data-t="siteTitle"></h2>
         <ul class="sites" id="sites"></ul>
-        <p class="hint" id="site-hint"></p>
         <div class="actions">
           <button type="button" class="btn block" id="site-add" data-t="siteAdd"></button>
         </div>
-      </section>
-
-      <section>
-        <h2 data-t="how"></h2>
-        <ol class="steps">
-          <li data-t="step1"></li>
-          <li data-t="step2"></li>
-          <li data-t="step3"></li>
-        </ol>
-        <p class="hint" style="margin-top: 10px" data-t="privacy"></p>
       </section>
     </main>
 

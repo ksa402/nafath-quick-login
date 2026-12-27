@@ -168,12 +168,13 @@
   let observer = null;
 
   // Retrieve saved National ID from Chrome storage
-  chrome.storage.local.get(['nationalId', 'autoLoginEnabled', 'uiLang', 'appLanguage'], (result) => {
+  const settings = ['nationalId', 'autoLoginEnabled', 'sitesOff', 'uiLang', 'appLanguage'];
+  chrome.storage.local.get(settings, (result) => {
     // appLanguage is where earlier versions kept the language
     const chosen = result.uiLang || result.appLanguage;
     if (WORDS[chosen]) language = chosen;
     savedNationalId = result.nationalId ? String(result.nationalId).trim() : null;
-    autoLoginEnabled = result.autoLoginEnabled !== false;
+    autoLoginEnabled = isOn(result);
 
     if (!autoLoginEnabled) {
       console.log('[Nafath-QuickLogin] Auto-login disabled by user setting.');
@@ -187,6 +188,21 @@
 
     console.log('[Nafath-QuickLogin] Active. Monitoring IAM pages...');
     initObserver();
+  });
+
+  function isOn(stored) {
+    return stored.autoLoginEnabled !== false && !stored.sitesOff?.includes(location.origin);
+  }
+
+  // the switches in the popup also work on a page that is already open
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || !(changes.autoLoginEnabled || changes.sitesOff)) return;
+    chrome.storage.local.get(['autoLoginEnabled', 'sitesOff'], (stored) => {
+      autoLoginEnabled = isOn(stored);
+      if (!autoLoginEnabled) removeStatus();
+      else if (savedNationalId?.length === 10 && !observer) initObserver();
+      else evaluatePage();
+    });
   });
 
   function initObserver() {
@@ -254,6 +270,10 @@
     showStatus('entering');
 
     setTimeout(() => {
+      if (!autoLoginEnabled) {
+        isStep17Filling = false;
+        return;
+      }
       setReactValue(input, savedNationalId);
       showStatus('checking');
 
@@ -293,6 +313,10 @@
   }
 
   function submitLogin(btn) {
+    if (!autoLoginEnabled) {
+      isStep17Filling = false;
+      return;
+    }
     isStep17Submitted = true;
     showStatus('logging');
     console.log('[Nafath-QuickLogin] Clicking login button.');
@@ -315,6 +339,10 @@
     console.log('[Nafath-QuickLogin] Redirect button detected, clicking in 400ms...');
 
     setTimeout(() => {
+      if (!autoLoginEnabled) {
+        isStep19Scheduled = false;
+        return;
+      }
       isStep19Completed = true;
       showStatus('done');
       safeClick(btn);

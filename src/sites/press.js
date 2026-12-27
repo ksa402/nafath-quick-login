@@ -28,9 +28,9 @@
   let loadedAt = 0;
 
   function load() {
-    chrome.storage.local.get(['sites', 'autoLoginEnabled'], (stored) => {
+    chrome.storage.local.get(['sites', 'sitesOff', 'autoLoginEnabled'], (stored) => {
       rules = stored.sites || [];
-      enabled = stored.autoLoginEnabled !== false;
+      enabled = stored.autoLoginEnabled !== false && !stored.sitesOff?.includes(location.origin);
     });
   }
 
